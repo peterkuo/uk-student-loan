@@ -30,8 +30,9 @@ node ..\webapp-kit\tools\stability-smoke.mjs uk-student-loan
 ## GitHub 儲存庫、公開清單與線上狀態
 - 儲存庫：`https://github.com/peterkuo/uk-student-loan`（分支 `main`、Pages 來源 `main /`）
 - 正式網址：`https://peterkuo.github.io/uk-student-loan/`
-- `webApps` 公開清單：採 `--queue` 投遞佇列（標註 `(A)` 類 `data-region="GB"` 與 `Beta` 標籤），待 `webApps` 窗口批次 `flush` 正式收錄。
-- 本機 `catalog.local`：已登記並刷新。
+- Pages 部署驗證：`PASS pages-smoke: https://peterkuo.github.io/uk-student-loan/ (v001, index/version/offline 200)`（首發交付 commit `1eecb9ba78730f9dd50d7da7304eacfb5335677b`）。
+- `webApps` 公開清單：已透過 `publish-app.mjs uk-student-loan --publish --queue` 投遞至 `directory_queue`（`id: 210`、版本 `v001`、註記 `(A)` 類硬地區限定 `data-region="GB"` 與 `Beta` 標籤），待 `webApps` 專屬窗口批次 `flush` 正式收錄。
+- 本機 `catalog.local`：待 `@catalog` 鎖釋放後補跑 `node tools/catalog.mjs --add uk-student-loan "UK Student Loan Write-Off"` 與 `--refresh`。
 
 ## 已測項目與結果、實機待測項目
 - `node tools/prepare-preview.mjs`：PASS（`v001`，同步產出 `offline.html`）。
@@ -40,4 +41,5 @@ node ..\webapp-kit\tools\stability-smoke.mjs uk-student-loan
 - `node ..\webapp-kit\tools\stability-smoke.mjs uk-student-loan`：PASS（5/5 gates：clean-load、corrupt-storage、3 viewports overflow、offline-mode、rapid-clicks）。
 - Headless Edge DOM Hit-Test 與互動全流程（`1280×800` 與 `390×844`、展開 assumptions、`Plan 5` + `+£250/mo`、Reset + Undo、`?` 彈窗、`file://` 開啟 `offline.html`）：全部 PASS，無水平溢位或遮擋，手機首屏完整顯示核心輸入與 Verdict 卡。
 - `node ..\webapp-kit\tools\knowledge-check.mjs uk-student-loan`：PASS（0 errors, 0 warnings）。
+- `node tools/smoke.mjs --url https://peterkuo.github.io/uk-student-loan/`：PASS（`v001`，`index.html`、`version.js`、`offline.html` 皆為 HTTP 200）。
 - 實機待測：iPhone Safari / Android Chrome 加入主畫面與手動更新流程；`catalog.local` 本機登記（因 `@catalog` 鎖由另一程序持有中，待空閒後補登）。

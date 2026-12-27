@@ -43,3 +43,5 @@ node ..\webapp-kit\tools\stability-smoke.mjs uk-student-loan
 - `node ..\webapp-kit\tools\knowledge-check.mjs uk-student-loan`：PASS（0 errors, 0 warnings）。
 - `node tools/smoke.mjs --url https://peterkuo.github.io/uk-student-loan/`：PASS（`v001`，`index.html`、`version.js`、`offline.html` 皆為 HTTP 200）。
 - 實機待測：iPhone Safari / Android Chrome 加入主畫面與手動更新流程；`catalog.local` 本機登記（因 `@catalog` 鎖由另一程序持有中，待空閒後補登）。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。

@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "uk-student-loan",
+  "defaultLang": "en",
+  "accent": "#1d4ed8",
+  "accentSoft": "#eff6ff",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "7ae4729b5f87564bbbf3f4483198348e6aeca64ea8ab36e5ec39680e8f9f43fa",
+    "site.js": "bce02f88a70e62c49d6bebcd3ba4778fd228ce1f9ef7c19518912cc1fa69becf",
+    "download.js": "d9c4b03833d71a71f5871fda03c959fc07d73a77b67cb97f2e43eabcc82ac3ef",
+    "style.css": "d37973aa5e5b84ffa92de4881ec22bcc2ba74427771ecc8b281f615beeef9d3f"
+  }
+}

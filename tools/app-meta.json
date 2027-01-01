@@ -1,0 +1,60 @@
+{
+  "slug": "uk-student-loan",
+  "region": "GB",
+  "modelFamily": "M12",
+  "defaultLang": "en",
+  "themeColor": "#1d4ed8",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "UK Student Loan Write-Off",
+  "displayNameZh": "英國學貸試算",
+  "shortName": "UK Student Loan",
+  "descriptionEn": "Calculate 2026–27 UK Student Loan repayments offline: Plan 1 (£26,900), Plan 2 (£29,385), Plan 4 (£33,795), Plan 5 (£25,000) at 9%, plus concurrent Postgraduate Loan (£21,000) at 6% (15% combined marginal rate) and write-off periods.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "plan2": {
+      "grossAnnualIncomeGbp": "39385.00",
+      "undergradPlan": "plan2",
+      "hasPostgradLoan": "false"
+    },
+    "plan2Pg": {
+      "grossAnnualIncomeGbp": "39385.00",
+      "undergradPlan": "plan2",
+      "hasPostgradLoan": "true"
+    },
+    "plan5": {
+      "grossAnnualIncomeGbp": "35000.00",
+      "undergradPlan": "plan5",
+      "hasPostgradLoan": "false"
+    },
+    "plan4": {
+      "grossAnnualIncomeGbp": "43795.00",
+      "undergradPlan": "plan4",
+      "hasPostgradLoan": "false"
+    }
+  },
+  "directoryNames": {
+    "en": "UK Student Loan Write-Off",
+    "zh-TW": "英國學貸試算",
+    "zh-CN": "英国助学贷款测算",
+    "ja": "英国奨学金返済試算",
+    "ko": "영국 학자금 상환 계산기",
+    "es": "Préstamo estudiantil Reino Unido",
+    "pt": "Empréstimo estudantil Reino Unido",
+    "fr": "Prêt étudiant Royaume-Uni",
+    "de": "UK-Studienkredit-Rechner",
+    "it": "Prestito studentesco UK",
+    "ru": "Студенческий заём (Великобритания)",
+    "tr": "Birleşik Krallık Öğrenim Kredisi",
+    "ar": "حاسبة قرض الطلاب البريطاني",
+    "hi": "यूके छात्र ऋण कैलकुलेटर",
+    "bn": "যুক্তরাজ্য ছাত্র ঋণ ক্যালকুলেটর",
+    "id": "Simulasi Pinjaman Kuliah UK",
+    "vi": "Tính khoản vay sinh viên Anh",
+    "th": "คำนวณเงินกู้เรียนสหราชอาณาจักร"
+  },
+  "lawScopeZh": "英國（UK / SLC / HMRC）2026–27 學貸法定還款門檻（Plan 1 £26,900、Plan 2 £29,385、Plan 4 £33,795、Plan 5 £25,000，超額 9%）與並行研究所學貸（Postgraduate £21,000 起 6%，同時扣繳合計邊際 15%）及 25/30/40 年豁免期之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "英國 2026–27 學貸（Plan 1/2/4/5 與並行研究所 6% 還款）即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年度總還款、每月 PAYE 扣款、邊際扣款率）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算 2026–27 英國學貸 Plan 1/2/4/5 與並行研究所 6% 還款金額",
+  "desktopReasonZh": "桌面瀏覽器核對 2026–27 GOV.UK/HMRC 學貸門檻、並行大學與研究所還款明細及 A4 列印存檔"
+}

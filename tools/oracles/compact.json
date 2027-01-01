@@ -1,0 +1,110 @@
+{
+  "appId": "uk-student-loan",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "grossAnnualIncomeGbp": "39385.00",
+    "undergradPlan": "plan2",
+    "hasPostgradLoan": "false"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "39,385.00",
+        null
+      ],
+      "min": "0",
+      "max": "500000000",
+      "extra": [
+        ["0", 0],
+        ["0.00", 0],
+        ["29385", 2938500],
+        ["39385.00", 3938500],
+        ["123456.78", 12345678],
+        ["-1.00", null],
+        ["39385.123", null]
+      ],
+      "basis": "UK-SL-INCOME: Strict non-negative GBP annual gross income parser (0.00..5000000.00, 2dp pence, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossAnnualIncomeField": {
+        "field": "grossAnnualIncomeGbp",
+        "outputId": "totalAnnualRepayGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": ["39385.00", 90000],
+        "cases": [["", null], ["-1.00", null], ["5000000.01", null], ["39,385.00", null], ["39385.123", null]],
+        "basis": "Annual gross income in GBP (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "undergradPlanField": {
+        "field": "undergradPlan",
+        "outputId": "ugThresholdGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": ["plan5", 2500000],
+        "cases": [["", null], ["plan3", null], ["postgrad", null]],
+        "basis": "Undergraduate loan plan enum (none / plan1 / plan2 / plan4 / plan5)"
+      },
+      "hasPostgradLoanField": {
+        "field": "hasPostgradLoan",
+        "outputId": "pgAnnualRepayGbp",
+        "evaluationDate": "2026-06-01",
+        "valid": ["true", 110310],
+        "cases": [["", null], ["yes", null], ["1", null]],
+        "basis": "Concurrent Postgraduate Loan enum (false / true)"
+      }
+    },
+    "boundaries": {
+      "plan2ThresholdCliff": {
+        "field": "grossAnnualIncomeGbp",
+        "outputId": "ugAnnualRepayGbp",
+        "evaluationDate": "2026-06-01",
+        "before": ["29384.99", 0],
+        "at": ["29385.00", 0],
+        "after": ["29385.12", 1],
+        "basis": "2026-27 Plan 2 threshold £29,385.00: <= £29,385.00 pays £0.00; £29,385.12 pays 12p * 9% = £0.01"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Plan 1 at £36,900 (no Postgrad)", {"grossAnnualIncomeGbp": "36900.00", "undergradPlan": "plan1", "hasPostgradLoan": "false"}, {"ugThresholdGbp": 2690000, "ugExcessGbp": 1000000, "ugAnnualRepayGbp": 90000, "pgAnnualRepayGbp": 0, "totalAnnualRepayGbp": 90000, "totalMonthlyRepayGbp": 7500, "totalWeeklyRepayGbp": 1731, "combinedMarginalRatePct": 9, "effectiveRateBps": 244, "ugWriteOffYears": 25, "isConcurrentUgPg": false}, "(36900-26900)*9% = £900.00/yr (£75.00/mo, £17.31/wk)"],
+    ["O02", "LAW-SPEC Case 2: Plan 2 at £39,385 (no Postgrad, default)", {}, {"ugThresholdGbp": 2938500, "ugExcessGbp": 1000000, "ugAnnualRepayGbp": 90000, "pgAnnualRepayGbp": 0, "totalAnnualRepayGbp": 90000, "totalMonthlyRepayGbp": 7500, "totalWeeklyRepayGbp": 1731, "combinedMarginalRatePct": 9, "effectiveRateBps": 229, "ugWriteOffYears": 30, "isConcurrentUgPg": false}, "(39385-29385)*9% = £900.00/yr (£75.00/mo)"],
+    ["O03", "LAW-SPEC Case 3: Plan 4 (Scotland) at £43,795 (no Postgrad)", {"grossAnnualIncomeGbp": "43795.00", "undergradPlan": "plan4", "hasPostgradLoan": "false"}, {"ugThresholdGbp": 3379500, "ugExcessGbp": 1000000, "ugAnnualRepayGbp": 90000, "pgAnnualRepayGbp": 0, "totalAnnualRepayGbp": 90000, "totalMonthlyRepayGbp": 7500, "combinedMarginalRatePct": 9, "ugWriteOffYears": 30, "isConcurrentUgPg": false}, "(43795-33795)*9% = £900.00/yr"],
+    ["O04", "LAW-SPEC Case 4: Plan 5 at £35,000 (no Postgrad)", {"grossAnnualIncomeGbp": "35000.00", "undergradPlan": "plan5", "hasPostgradLoan": "false"}, {"ugThresholdGbp": 2500000, "ugExcessGbp": 1000000, "ugAnnualRepayGbp": 90000, "pgAnnualRepayGbp": 0, "totalAnnualRepayGbp": 90000, "totalMonthlyRepayGbp": 7500, "combinedMarginalRatePct": 9, "ugWriteOffYears": 40, "isConcurrentUgPg": false}, "(35000-25000)*9% = £900.00/yr"],
+    ["O05", "LAW-SPEC Case 5: Concurrent Plan 2 + Postgrad at £39,385 (15% marginal)", {"grossAnnualIncomeGbp": "39385.00", "undergradPlan": "plan2", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 90000, "ugMonthlyRepayGbp": 7500, "pgThresholdGbp": 2100000, "pgExcessGbp": 1838500, "pgAnnualRepayGbp": 110310, "pgMonthlyRepayGbp": 9193, "totalAnnualRepayGbp": 200310, "totalMonthlyRepayGbp": 16693, "totalWeeklyRepayGbp": 3852, "combinedMarginalRatePct": 15, "effectiveRateBps": 509, "pgWriteOffYears": 30, "isConcurrentUgPg": true}, "UG: £900.00 + PG: (39385-21000)*6% = £1,103.10 -> Total £2,003.10/yr (£166.93/mo)"],
+    ["O06", "Concurrent Plan 1 + Postgrad at £36,900", {"grossAnnualIncomeGbp": "36900.00", "undergradPlan": "plan1", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 90000, "pgAnnualRepayGbp": 95400, "totalAnnualRepayGbp": 185400, "totalMonthlyRepayGbp": 15450, "combinedMarginalRatePct": 15, "isConcurrentUgPg": true}, "UG: £900.00 + PG: 15900*6% = £954.00 -> Total £1,854.00/yr (£154.50/mo)"],
+    ["O07", "Concurrent Plan 4 + Postgrad at £43,795", {"grossAnnualIncomeGbp": "43795.00", "undergradPlan": "plan4", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 90000, "pgAnnualRepayGbp": 136770, "totalAnnualRepayGbp": 226770, "combinedMarginalRatePct": 15, "isConcurrentUgPg": true}, "UG: £900.00 + PG: 22795*6% = £1,367.70 -> Total £2,267.70/yr"],
+    ["O08", "Concurrent Plan 5 + Postgrad at £35,000", {"grossAnnualIncomeGbp": "35000.00", "undergradPlan": "plan5", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 90000, "pgAnnualRepayGbp": 84000, "totalAnnualRepayGbp": 174000, "totalMonthlyRepayGbp": 14500, "combinedMarginalRatePct": 15, "ugWriteOffYears": 40, "pgWriteOffYears": 30, "isConcurrentUgPg": true}, "UG: £900.00 + PG: 14000*6% = £840.00 -> Total £1,740.00/yr (£145.00/mo)"],
+    ["O09", "Postgrad-only (no UG) at £31,000", {"grossAnnualIncomeGbp": "31000.00", "undergradPlan": "none", "hasPostgradLoan": "true"}, {"ugThresholdGbp": 0, "ugAnnualRepayGbp": 0, "pgThresholdGbp": 2100000, "pgAnnualRepayGbp": 60000, "totalAnnualRepayGbp": 60000, "totalMonthlyRepayGbp": 5000, "combinedMarginalRatePct": 6, "ugWriteOffYears": 0, "pgWriteOffYears": 30, "isConcurrentUgPg": false}, "No UG + PG: (31000-21000)*6% = £600.00/yr (£50.00/mo)"],
+    ["O10", "No loans active (none + false) at £50,000", {"grossAnnualIncomeGbp": "50000.00", "undergradPlan": "none", "hasPostgradLoan": "false"}, {"ugAnnualRepayGbp": 0, "pgAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "totalMonthlyRepayGbp": 0, "combinedMarginalRatePct": 0, "effectiveRateBps": 0, "isConcurrentUgPg": false}, "No active plans -> £0.00"],
+    ["O11", "Zero income £0.00 with Plan 2 + Postgrad", {"grossAnnualIncomeGbp": "0.00", "undergradPlan": "plan2", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 0, "pgAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "combinedMarginalRatePct": 0, "effectiveRateBps": 0, "isConcurrentUgPg": true}, "£0 income -> £0.00 repayment, 0% effective rate"],
+    ["O12", "Plan 1 exact threshold £26,900.00", {"grossAnnualIncomeGbp": "26900.00", "undergradPlan": "plan1", "hasPostgradLoan": "false"}, {"ugExcessGbp": 0, "ugAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "combinedMarginalRatePct": 0}, "Income == £26,900 -> £0.00"],
+    ["O13", "Plan 1 just above threshold £26,900.12", {"grossAnnualIncomeGbp": "26900.12", "undergradPlan": "plan1", "hasPostgradLoan": "false"}, {"ugExcessGbp": 12, "ugAnnualRepayGbp": 1, "totalAnnualRepayGbp": 1, "combinedMarginalRatePct": 9}, "12p * 9% = 1.08p -> £0.01"],
+    ["O14", "Plan 1 just below threshold £26,899.99", {"grossAnnualIncomeGbp": "26899.99", "undergradPlan": "plan1", "hasPostgradLoan": "false"}, {"ugExcessGbp": 0, "ugAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "combinedMarginalRatePct": 0}, "Below £26,900 -> £0.00"],
+    ["O15", "Plan 2 exact threshold £29,385.00", {"grossAnnualIncomeGbp": "29385.00", "undergradPlan": "plan2", "hasPostgradLoan": "false"}, {"ugExcessGbp": 0, "ugAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "combinedMarginalRatePct": 0}, "Income == £29,385 -> £0.00"],
+    ["O16", "Plan 2 just above threshold £29,385.12", {"grossAnnualIncomeGbp": "29385.12", "undergradPlan": "plan2", "hasPostgradLoan": "false"}, {"ugExcessGbp": 12, "ugAnnualRepayGbp": 1, "totalAnnualRepayGbp": 1, "combinedMarginalRatePct": 9}, "12p * 9% = 1.08p -> £0.01"],
+    ["O17", "Plan 4 exact threshold £33,795.00", {"grossAnnualIncomeGbp": "33795.00", "undergradPlan": "plan4", "hasPostgradLoan": "false"}, {"ugExcessGbp": 0, "ugAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "combinedMarginalRatePct": 0}, "Income == £33,795 -> £0.00"],
+    ["O18", "Plan 4 just above threshold £33,795.12", {"grossAnnualIncomeGbp": "33795.12", "undergradPlan": "plan4", "hasPostgradLoan": "false"}, {"ugExcessGbp": 12, "ugAnnualRepayGbp": 1, "totalAnnualRepayGbp": 1, "combinedMarginalRatePct": 9}, "12p * 9% = 1.08p -> £0.01"],
+    ["O19", "Plan 5 exact threshold £25,000.00", {"grossAnnualIncomeGbp": "25000.00", "undergradPlan": "plan5", "hasPostgradLoan": "false"}, {"ugExcessGbp": 0, "ugAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "combinedMarginalRatePct": 0}, "Income == £25,000 -> £0.00"],
+    ["O20", "Plan 5 just above threshold £25,000.12", {"grossAnnualIncomeGbp": "25000.12", "undergradPlan": "plan5", "hasPostgradLoan": "false"}, {"ugExcessGbp": 12, "ugAnnualRepayGbp": 1, "totalAnnualRepayGbp": 1, "combinedMarginalRatePct": 9}, "12p * 9% = 1.08p -> £0.01"],
+    ["O21", "Postgrad exact threshold £21,000.00 (no UG)", {"grossAnnualIncomeGbp": "21000.00", "undergradPlan": "none", "hasPostgradLoan": "true"}, {"pgExcessGbp": 0, "pgAnnualRepayGbp": 0, "totalAnnualRepayGbp": 0, "combinedMarginalRatePct": 0}, "Income == £21,000 -> £0.00"],
+    ["O22", "Postgrad just above threshold £21,000.17 (no UG)", {"grossAnnualIncomeGbp": "21000.17", "undergradPlan": "none", "hasPostgradLoan": "true"}, {"pgExcessGbp": 17, "pgAnnualRepayGbp": 1, "totalAnnualRepayGbp": 1, "combinedMarginalRatePct": 6}, "17p * 6% = 1.02p -> £0.01"],
+    ["O23", "Between PG (£21k) and Plan 2 (£29,385) at £25,000: PG only active", {"grossAnnualIncomeGbp": "25000.00", "undergradPlan": "plan2", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 0, "pgAnnualRepayGbp": 24000, "totalAnnualRepayGbp": 24000, "totalMonthlyRepayGbp": 2000, "combinedMarginalRatePct": 6, "isConcurrentUgPg": true}, "UG=£0 (below £29,385), PG=4000*6%=£240.00/yr (£20.00/mo), marginal 6%"],
+    ["O24", "Between PG (£21k) and Plan 4 (£33,795) at £30,000: PG only active", {"grossAnnualIncomeGbp": "30000.00", "undergradPlan": "plan4", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 0, "pgAnnualRepayGbp": 54000, "totalAnnualRepayGbp": 54000, "totalMonthlyRepayGbp": 4500, "combinedMarginalRatePct": 6, "isConcurrentUgPg": true}, "UG=£0 (below £33,795), PG=9000*6%=£540.00/yr (£45.00/mo), marginal 6%"],
+    ["O25", "Plan 2 + Postgrad at exact Plan 2 threshold £29,385", {"grossAnnualIncomeGbp": "29385.00", "undergradPlan": "plan2", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 0, "pgAnnualRepayGbp": 50310, "totalAnnualRepayGbp": 50310, "combinedMarginalRatePct": 6, "isConcurrentUgPg": true}, "UG=£0 at exact £29,385, PG=8385*6%=£503.10/yr"],
+    ["O26", "High earner £60,000 on Plan 2 only", {"grossAnnualIncomeGbp": "60000.00", "undergradPlan": "plan2", "hasPostgradLoan": "false"}, {"ugExcessGbp": 3061500, "ugAnnualRepayGbp": 275535, "totalAnnualRepayGbp": 275535, "totalMonthlyRepayGbp": 22961, "effectiveRateBps": 459, "combinedMarginalRatePct": 9}, "30615*9%=£2,755.35/yr (£229.61/mo), 4.59% effective"],
+    ["O27", "High earner £60,000 on Plan 2 + Postgrad (15% marginal)", {"grossAnnualIncomeGbp": "60000.00", "undergradPlan": "plan2", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 275535, "pgAnnualRepayGbp": 234000, "totalAnnualRepayGbp": 509535, "totalMonthlyRepayGbp": 42461, "effectiveRateBps": 849, "combinedMarginalRatePct": 15, "isConcurrentUgPg": true}, "UG £2,755.35 + PG £2,340.00 = £5,095.35/yr (£424.61/mo), 8.49% effective"],
+    ["O28", "Six-figure earner £100,000 on Plan 1 + Postgrad", {"grossAnnualIncomeGbp": "100000.00", "undergradPlan": "plan1", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 657900, "pgAnnualRepayGbp": 474000, "totalAnnualRepayGbp": 1131900, "totalMonthlyRepayGbp": 94325, "effectiveRateBps": 1132, "combinedMarginalRatePct": 15}, "UG 73100*9%=£6,579.00 + PG 79000*6%=£4,740.00 = £11,319.00/yr (£943.25/mo)"],
+    ["O29", "Six-figure earner £100,000 on Plan 5 + Postgrad", {"grossAnnualIncomeGbp": "100000.00", "undergradPlan": "plan5", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 675000, "pgAnnualRepayGbp": 474000, "totalAnnualRepayGbp": 1149000, "totalMonthlyRepayGbp": 95750, "combinedMarginalRatePct": 15}, "UG 75000*9%=£6,750.00 + PG £4,740.00 = £11,490.00/yr (£957.50/mo)"],
+    ["O30", "Six-figure earner £100,000 on Plan 4 + Postgrad", {"grossAnnualIncomeGbp": "100000.00", "undergradPlan": "plan4", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 595845, "pgAnnualRepayGbp": 474000, "totalAnnualRepayGbp": 1069845, "combinedMarginalRatePct": 15}, "UG 66205*9%=£5,958.45 + PG £4,740.00 = £10,698.45/yr"],
+    ["O31", "HALF_UP rounding on 9% UG (Plan 5 at £25,000.50 -> 4.5p -> 5p)", {"grossAnnualIncomeGbp": "25000.50", "undergradPlan": "plan5", "hasPostgradLoan": "false"}, {"ugExcessGbp": 50, "ugAnnualRepayGbp": 5, "totalAnnualRepayGbp": 5}, "50p * 9 / 100 = 4.5p -> HALF_UP rounds to 5p (£0.05)"],
+    ["O32", "HALF_UP rounding on 6% PG (Postgrad at £21,000.25 -> 1.5p -> 2p)", {"grossAnnualIncomeGbp": "21000.25", "undergradPlan": "none", "hasPostgradLoan": "true"}, {"pgExcessGbp": 25, "pgAnnualRepayGbp": 2, "totalAnnualRepayGbp": 2}, "25p * 6 / 100 = 1.5p -> HALF_UP rounds to 2p (£0.02)"],
+    ["O33", "Tax year start boundary 2026-04-06 (Plan 2 + Postgrad at £45,000)", {"grossAnnualIncomeGbp": "45000.00", "undergradPlan": "plan2", "hasPostgradLoan": "true"}, {"ugAnnualRepayGbp": 140535, "pgAnnualRepayGbp": 144000, "totalAnnualRepayGbp": 284535, "combinedMarginalRatePct": 15}, "Effective 6 April 2026: UG 15615*9%=£1,405.35 + PG 24000*6%=£1,440.00 = £2,845.35", "2026-04-06"],
+    ["O34", "Tax year end boundary 2027-04-05 (Plan 1 at £50,000)", {"grossAnnualIncomeGbp": "50000.00", "undergradPlan": "plan1", "hasPostgradLoan": "false"}, {"ugAnnualRepayGbp": 207900, "totalAnnualRepayGbp": 207900, "totalMonthlyRepayGbp": 17325, "combinedMarginalRatePct": 9}, "Last day of 2026-27 tax year (5 April 2027): 23100*9%=£2,079.00/yr (£173.25/mo)", "2027-04-05"]
+  ]
+}

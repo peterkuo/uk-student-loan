@@ -1,22 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="UK Student Loan Write-Off (Plan 1, 2, 4, 5 &amp; Postgrad) — simulate 2026–27 PAYE repayments against 25/30/40-year write-off to see if overpaying saves money or wastes cash.">
+  <meta name="theme-color" content="#1d4ed8">
+  <meta name="description" content="Calculate 2026–27 UK Student Loan repayments offline: Plan 1 (£26,900), Plan 2 (£29,385), Plan 4 (£33,795), Plan 5 (£25,000) at 9%, plus concurrent Postgraduate Loan (£21,000) at 6% (15% combined marginal rate) and write-off terms.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="UK Student Loan Write-Off">
-  <meta property="og:description" content="Simulate UK Student Loan Plan 1, 2, 4, 5 &amp; Postgrad repayments vs 25/30/40-year write-off using 2026–27 GOV.UK thresholds. 100% offline, zero uploads.">
-  <title>UK Student Loan Write-Off</title>
+  <meta property="og:title" content="UK Student Loan Write-Off (2026–27)">
+  <meta property="og:description" content="Offline 2026–27 UK Student Loan calculator supporting Plans 1, 2, 4, 5 (9%) and concurrent Postgraduate Loan (6% above £21,000 = 15% combined marginal rate).">
+  <title>UK Student Loan Calculator (2026–27)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,229 +29,185 @@
   <!-- /web:head -->
 </head>
 <body>
-  <div id="fatalBanner" class="fatal-banner" hidden role="alert">
-    <span>Something went wrong while rendering the simulation.</span>
-    <button id="fatalResetBtn" type="button">Reset saved data</button>
-  </div>
-  <main class="app-shell">
-    <header class="top-bar">
-      <div class="title-group">
-        <strong dir="ltr">UK Student Loan Write-Off</strong>
-        <span class="meta-line" dir="ltr">
-          <small id="version"></small>
-          <small class="byline">by TaiOne</small>
-        </span>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M5 10l7-3.5L19 10l-7 3.5L5 10zm2.5 2v4.5c0 1 2 2 4.5 2s4.5-1 4.5-2V12" fill="none"></path>
+          </svg>
+          <strong data-text="appName">UK Student Loan 2026–27</strong>
+        </div>
+        <span class="sub" data-text="appSub">Plans 1/2/4/5 (9%) · Concurrent Postgrad (+6% above £21k) · Write-Off</span>
       </div>
-      <div class="header-actions">
-        <span class="region-badge" dir="ltr" title="Applies to Great Britain / UK student loans only">UK · 2026–27</span>
-        <button id="help" type="button" aria-label="Help &amp; assumptions" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="uk-student-loan-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
       </div>
     </header>
 
-    <div class="workspace">
-      <section class="panel controls-panel" aria-label="Loan parameters">
-        <div class="field-group">
-          <div class="label-row">
-            <span class="field-label">Repayment plan</span>
-            <span id="planDesc" class="field-hint">Eng/Wales (2012–23)</span>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">UK SLC / HMRC 2026–27 (Eff. 6 Apr 2026): Plan 1 £26,900 · Plan 2 £29,385 · Plan 4 £33,795 · Plan 5 £25,000 @ 9% · Postgrad £21,000 @ 6%</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="UK Student Loan Repayment Summary">
+      <div class="ms-item"><span data-text="msAnnual">Annual Total</span><strong id="msAnnualVal">£900.00</strong></div>
+      <div class="ms-item"><span data-text="msMonthly">Monthly PAYE</span><strong id="msMonthlyVal">£75.00</strong></div>
+      <div class="ms-item"><span data-text="msMarginal">Marginal Rate</span><strong id="msMarginalVal">9%</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Income &amp; Loan Plans (2026–27)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="plan2" data-text="presetPlan2">Plan 2 (£39.4k)</button>
+          <button type="button" class="chip" data-preset="plan2Pg" data-text="presetPlan2Pg">Plan 2 + PG</button>
+          <button type="button" class="chip" data-preset="plan5" data-text="presetPlan5">Plan 5 (£35k)</button>
+          <button type="button" class="chip" data-preset="plan4" data-text="presetPlan4">Plan 4 (£43.8k)</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="grossAnnualIncomeGbp" data-text="lblIncome">Gross Annual Income (GBP £)</label>
+            <input id="grossAnnualIncomeGbp" name="grossAnnualIncomeGbp" type="text" inputmode="decimal" autocomplete="off" value="39385.00">
+            <small class="hint" data-text="hintIncome">Annual gross PAYE or Self Assessment income (0–5,000,000 GBP, ungrouped, up to 2 decimal places).</small>
           </div>
-          <div class="plan-grid" role="group" aria-label="Select student loan plan">
-            <button id="plan-plan1" type="button" class="plan-btn" data-plan="plan1" aria-pressed="false">
-              <span>Plan 1</span>
-              <small>£26.9k · 25y</small>
-            </button>
-            <button id="plan-plan2" type="button" class="plan-btn" data-plan="plan2" aria-pressed="true">
-              <span>Plan 2</span>
-              <small>£29.4k · 30y</small>
-            </button>
-            <button id="plan-plan4" type="button" class="plan-btn" data-plan="plan4" aria-pressed="false">
-              <span>Plan 4</span>
-              <small>£33.8k · 30y</small>
-            </button>
-            <button id="plan-plan5" type="button" class="plan-btn" data-plan="plan5" aria-pressed="false">
-              <span>Plan 5</span>
-              <small>£25.0k · 40y</small>
-            </button>
-            <button id="plan-postgrad" type="button" class="plan-btn" data-plan="postgrad" aria-pressed="false">
-              <span>Postgrad</span>
-              <small>£21.0k · 30y</small>
-            </button>
+          <div class="field field-wide">
+            <label for="undergradPlan" data-text="lblUndergrad">Undergraduate Plan (9%)</label>
+            <select id="undergradPlan" name="undergradPlan">
+              <option value="plan1" data-text="optPlan1">Plan 1 (£26,900 · 9%)</option>
+              <option value="plan2" data-text="optPlan2" selected>Plan 2 (£29,385 · 9%)</option>
+              <option value="plan4" data-text="optPlan4">Plan 4 (£33,795 · 9%)</option>
+              <option value="plan5" data-text="optPlan5">Plan 5 (£25,000 · 9%)</option>
+              <option value="none" data-text="optNone">None (Postgrad only)</option>
+            </select>
+            <small class="hint" data-text="hintUndergrad">Plan 1 (25y write-off), Plan 2 (30y), Plan 4 Scotland (30y), Plan 5 (40y). Select None if you only hold a Postgraduate Loan.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="hasPostgradLoan" data-text="lblPostgrad">Postgraduate Loan (6%)</label>
+            <select id="hasPostgradLoan" name="hasPostgradLoan">
+              <option value="false" data-text="optPgNo" selected>No Postgraduate Loan</option>
+              <option value="true" data-text="optPgYes">Yes (+6% above £21,000)</option>
+            </select>
+            <small class="hint" data-text="hintPostgrad">Collected concurrently alongside any Undergraduate plan (9% + 6% = 15% combined marginal rate above both thresholds; 30y write-off).</small>
           </div>
         </div>
 
-        <div class="inputs-grid">
-          <label class="input-card" for="balance">
-            <span class="field-label">Current balance (£)</span>
-            <input id="balance" type="number" inputmode="numeric" min="0" max="500000" step="500" value="45000">
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
           </label>
-          <label class="input-card" for="salary">
-            <span class="field-label">Gross salary (£/yr)</span>
-            <input id="salary" type="number" inputmode="numeric" min="0" max="500000" step="500" value="38000">
-          </label>
-          <label class="input-card" for="yearsRepaid">
-            <span class="field-label">Years repaid so far</span>
-            <input id="yearsRepaid" type="number" inputmode="numeric" min="0" max="39" step="1" value="0">
-          </label>
-          <label class="input-card" for="overpay">
-            <span class="field-label">Extra overpay (£/mo)</span>
-            <input id="overpay" type="number" inputmode="numeric" min="0" max="10000" step="25" value="0">
-          </label>
-        </div>
-
-        <div class="chip-row" aria-label="Quick monthly overpayment">
-          <span class="chip-caption">Overpay test:</span>
-          <button id="overpay-0" type="button" class="chip-btn" data-overpay="0">£0</button>
-          <button id="overpay-100" type="button" class="chip-btn" data-overpay="100">+£100/mo</button>
-          <button id="overpay-250" type="button" class="chip-btn" data-overpay="250">+£250/mo</button>
-          <button id="overpay-500" type="button" class="chip-btn" data-overpay="500">+£500/mo</button>
-        </div>
-
-        <details id="assumptions" class="assumptions-box">
-          <summary>
-            <span>Growth &amp; RPI assumptions</span>
-            <small id="assumptionsSummary" dir="ltr">3.0% pay · 3.0% RPI</small>
-          </summary>
-          <div class="assumptions-body">
-            <label class="input-card" for="salaryGrowth">
-              <span class="field-label">Salary growth (%/yr)</span>
-              <input id="salaryGrowth" type="number" inputmode="decimal" min="-5" max="20" step="0.5" value="3.0">
-            </label>
-            <label class="input-card" for="futureRpi">
-              <span class="field-label">Future RPI (%/yr)</span>
-              <input id="futureRpi" type="number" inputmode="decimal" min="0" max="15" step="0.1" value="3.0">
-            </label>
-            <p class="assumptions-note">
-              Year 1 (2026–27) uses official GOV.UK thresholds and March 2026 RPI (4.1%, with the 6.0% cap on Plan 2 &amp; Postgrad). From Year 2 onwards, thresholds &amp; rates track your future RPI setting.
-            </p>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
-        </details>
+        </div>
       </section>
 
-      <section class="panel results-panel" aria-live="polite" aria-label="Simulation results">
-        <div id="verdictCard" class="verdict-card">
-          <div class="verdict-head">
-            <span id="verdictBadge" class="verdict-badge">WRITTEN OFF</span>
-            <span id="verdictYear" class="verdict-year" dir="ltr">2056 · 30 yrs left</span>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">2026–27 Repayment Breakdown</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
-          <h1 id="verdictTitle" class="verdict-title">Loading calculation…</h1>
-          <p id="verdictDetail" class="verdict-detail"></p>
         </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
         <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Starting PAYE</span>
-            <strong id="kpiMonthly" class="kpi-value" dir="ltr">£0/mo</strong>
-            <small id="kpiMonthlySub" class="kpi-sub"></small>
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiAnnual">Total Annual Repayment</span>
+            <strong id="kpiAnnualVal" class="kpi-value">£900.00</strong>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Standard total paid</span>
-            <strong id="kpiStdTotal" class="kpi-value" dir="ltr">£0</strong>
-            <small id="kpiStdTotalSub" class="kpi-sub"></small>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMonthly">Monthly PAYE Deduction</span>
+            <strong id="kpiMonthlyVal" class="kpi-value">£75.00</strong>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Amount written off</span>
-            <strong id="kpiWriteOff" class="kpi-value" dir="ltr">£0</strong>
-            <small id="kpiWriteOffSub" class="kpi-sub"></small>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMarginal">Combined Marginal Rate</span>
+            <strong id="kpiMarginalVal" class="kpi-value">9%</strong>
           </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Overpayment impact</span>
-            <strong id="kpiOverpayImpact" class="kpi-value" dir="ltr">£0</strong>
-            <small id="kpiOverpaySub" class="kpi-sub"></small>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiWeekly">Weekly PAYE Estimate</span>
+            <strong id="kpiWeeklyVal" class="kpi-value">£17.31</strong>
           </div>
         </div>
 
-        <div class="chart-box">
-          <div class="chart-head">
-            <span class="field-label">Remaining balance over time (£)</span>
-            <div class="chart-legend">
-              <span class="legend-item"><i class="swatch swatch-std"></i>Standard PAYE</span>
-              <span id="legendOverpay" class="legend-item" hidden><i class="swatch swatch-over"></i>With overpay</span>
-            </div>
-          </div>
-          <svg id="chartSvg" viewBox="0 0 600 210" role="img" aria-label="Projected student loan balance trajectory"></svg>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Statutory 2026–27 Plan-by-Plan Details</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowUgThreshold">Undergraduate Threshold (2026–27)</dt><dd id="rowUgThresholdVal">—</dd></div>
+            <div><dt data-text="rowUgExcess">Income Above UG Threshold</dt><dd id="rowUgExcessVal">—</dd></div>
+            <div><dt data-text="rowUgAnnual">Undergraduate Annual (9%)</dt><dd id="rowUgAnnualVal">—</dd></div>
+            <div><dt data-text="rowUgMonthly">Undergraduate Monthly PAYE</dt><dd id="rowUgMonthlyVal">—</dd></div>
+            <div><dt data-text="rowPgThreshold">Postgraduate Threshold (2026–27)</dt><dd id="rowPgThresholdVal">—</dd></div>
+            <div><dt data-text="rowPgExcess">Income Above PG Threshold</dt><dd id="rowPgExcessVal">—</dd></div>
+            <div><dt data-text="rowPgAnnual">Postgraduate Annual (6%)</dt><dd id="rowPgAnnualVal">—</dd></div>
+            <div><dt data-text="rowPgMonthly">Postgraduate Monthly PAYE</dt><dd id="rowPgMonthlyVal">—</dd></div>
+            <div><dt data-text="rowTotalAnnual">Combined Annual Repayment</dt><dd id="rowTotalAnnualVal">—</dd></div>
+            <div><dt data-text="rowEffectiveRate">Effective % of Gross Income</dt><dd id="rowEffectiveRateVal">—</dd></div>
+            <div><dt data-text="rowWriteOff">Statutory Write-Off Term</dt><dd id="rowWriteOffVal">—</dd></div>
+          </dl>
         </div>
 
-        <div class="action-bar">
-          <button id="shareBtn" type="button" class="btn-primary">Share scenario</button>
-          <button id="exampleBtn" type="button" class="btn-secondary">Try example</button>
-          <button id="resetBtn" type="button" class="btn-secondary">Reset</button>
-        </div>
-
-        <details id="scheduleDetails" class="schedule-box">
-          <summary>Year-by-year breakdown</summary>
-          <div class="table-scroll">
-            <table class="schedule-table">
-              <thead>
-                <tr>
-                  <th>Year</th>
-                  <th>Salary</th>
-                  <th>Threshold</th>
-                  <th>Rate</th>
-                  <th>Paid</th>
-                  <th>End balance</th>
-                </tr>
-              </thead>
-              <tbody id="scheduleBody"></tbody>
-            </table>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
           </div>
-        </details>
-
-        <p class="disclaimer">
-          For local illustration only — not official financial, legal, or tax advice. All calculations run locally on your device using GOV.UK / SLC 2026–27 repayment thresholds (£26,900 Plan 1 · £29,385 Plan 2 · £33,795 Plan 4 · £25,000 Plan 5 · £21,000 Postgrad) and March 2026 RPI (4.1%, 6.0% Plan 2/Postgrad cap). Great Britain / UK student loans only.
-        </p>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026–27) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.gov.uk/repaying-your-student-loan/what-you-pay" target="_blank" rel="noopener noreferrer">GOV.UK / Student Loans Company — Repaying Your Student Loan (2026–27 Thresholds &amp; Rates)</a></li>
+        <li><a href="https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027" target="_blank" rel="noopener noreferrer">HMRC (GOV.UK) — Rates and Thresholds for Employers 2026 to 2027 (Student &amp; Postgraduate Loans)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; assumptions</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <section class="help-section">
-      <p><strong>UK-only scope (GB):</strong> Built for Great Britain &amp; Northern Ireland Student Loans Company (SLC) plans — <strong>Plan 1</strong>, <strong>Plan 2</strong>, <strong>Plan 4</strong>, <strong>Plan 5</strong>, and <strong>Postgraduate</strong> loans.</p>
-      <p><strong>Write-off rules:</strong> Plan 1 writes off after <strong>25 years</strong> (courses starting on/after 1 Sept 2006; earlier courses write off at age 65). Plan 2, Plan 4, and Postgraduate loans write off after <strong>30 years</strong>. Plan 5 writes off after <strong>40 years</strong> from the April you were first due to repay.</p>
-      <p><strong>Why overpaying can waste cash:</strong> Because remaining balances are cancelled at the write-off date, any voluntary overpayment that fails to clear the entire loan before write-off simply reduces the amount forgiven — costing you real money today with zero long-term benefit.</p>
-      <p><strong>2026–27 constants &amp; disclaimer:</strong> Thresholds are £26,900 (Plan 1), £29,385 (Plan 2, upper £52,885), £33,795 (Plan 4), £25,000 (Plan 5), and £21,000 (Postgrad). Year 1 uses March 2026 RPI (4.1%) and the 6.0% cap on Plan 2/Postgrad. <strong>For local illustration only — not official financial, legal, or tax advice.</strong></p>
-      <p><strong>Keyboard shortcuts:</strong> Press <strong>?</strong> to open Help, <strong>Esc</strong> to close, and <strong>Ctrl+S / ⌘S</strong> to save a standalone offline HTML copy.</p>
-    </section>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>uk-student-loan-2026-27</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="uk-student-loan.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
-    <p class="more-apps-wrap">
-      <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View other apps by TaiOne ↗</a>
-    </p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=uk-student-loan&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" hidden>Undo</button>
-  </div>
 </body>
 </html>
